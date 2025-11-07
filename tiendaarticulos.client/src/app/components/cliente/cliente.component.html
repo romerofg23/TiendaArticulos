@@ -1,0 +1,76 @@
+<div class="container mt-4">
+  <h2>Gestión de Clientes</h2>
+
+  <div class="form mt-3">
+    <h3>{{ editando ? 'Editar Cliente' : 'Agregar Nuevo Cliente' }}</h3>
+
+    <form (ngSubmit)="editando ? actualizarCliente() : agregarCliente()">
+      <div class="form-group">
+        <label>Nombre:</label>
+
+        <input *ngIf="!editando"
+               [(ngModel)]="nuevoCliente.nombre"
+               name="nombreNuevo"
+               required />
+
+        <input *ngIf="editando"
+               [(ngModel)]="clienteSeleccionado!.nombre"
+               name="nombreEditado"
+               required />
+      </div>
+
+      <div class="form-group">
+        <label>Apellidos:</label>
+
+        <input *ngIf="!editando"
+               [(ngModel)]="nuevoCliente.apellidos"
+               name="apellidosNuevo"
+               required />
+
+        <input *ngIf="editando"
+               [(ngModel)]="clienteSeleccionado!.apellidos"
+               name="apellidosEditado"
+               required />
+      </div>
+
+      <div class="text-center mt-3">
+        <button type="submit" class="btn" [ngClass]="editando ? 'btn-update' : 'btn-add'">
+          {{ editando ? 'Actualizar' : 'Agregar' }}
+        </button>
+        <button *ngIf="editando" type="button" class="btn btn-cancel" (click)="cancelarEdicion()">
+          Cancelar
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <div class="tablea mt-4">
+    <h3>Lista de Clientes</h3>
+
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nombre</th>
+          <th>Apellidos</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let cliente of clientes">
+          <td>{{ cliente.idCliente }}</td>
+          <td>{{ cliente.nombre }}</td>
+          <td>{{ cliente.apellidos }}</td>
+          <td>
+            <button class="btn btn-edit" (click)="editarCliente(cliente)">Editar</button>
+            <button class="btn btn-delete" (click)="eliminarCliente(cliente.idCliente)">Eliminar</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div *ngIf="mensaje" class="alert alert-info mt-3 text-center">
+    {{ mensaje }}
+  </div>
+</div>

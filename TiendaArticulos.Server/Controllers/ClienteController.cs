@@ -1,115 +1,136 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using BL;
+using EL;
 using System.Collections.Generic;
 
-namespace TiendaArticulos.Server.Controllers
+namespace SL.Controllers
 {
-    [Route("api/[controller]")]
     [ApiController]
+    [Route("api/[controller]")]
     public class ClienteController : ControllerBase
     {
+        // ✅ GET: api/cliente
         [HttpGet]
         public IActionResult GetAll()
         {
-            var result = BL.Cliente.GetAll();
-
-            if (result == null)
-                return StatusCode(500, "Error interno al obtener los clientes.");
+            Result result = BL.Cliente.GetAll();
 
             if (result.Correct)
             {
-                var clientes = result.Objects != null
-                    ? result.Objects.ConvertAll(o => (EL.Cliente)o)
-                    : new List<EL.Cliente>();
-
-                return Ok(clientes);
+                return Ok(result);
             }
             else
             {
-                return NotFound(new { message = result.ErrorMessage ?? "No se encontraron clientes." });
+                return NotFound(result);
             }
         }
 
-        [HttpGet("{id}")]
-        public IActionResult GetById(int id)
+        // ✅ GET: api/cliente/{id}
+        [HttpGet("{idCliente}")]
+        public IActionResult GetById(int idCliente)
         {
-            var result = BL.Cliente.GetById(id);
+            Result result = BL.Cliente.GetById(idCliente);
 
-            if (result == null)
-                return StatusCode(500, "Error interno al obtener el cliente.");
-
-            if (result.Correct && result.Object != null)
+            if (result.Correct)
             {
-                var cliente = (EL.Cliente)result.Object;
-                return Ok(cliente);
+                return Ok(result);
             }
             else
             {
-                return NotFound(new { message = result.ErrorMessage ?? "No se encontró el cliente." });
+                return NotFound(result);
             }
         }
 
+        // ✅ POST: api/cliente
         [HttpPost]
         public IActionResult Add([FromBody] EL.Cliente cliente)
         {
             if (cliente == null)
-                return BadRequest(new { message = "Datos de cliente inválidos." });
+            {
+                return BadRequest(new Result
+                {
+                    Correct = false,
+                    ErrorMessage = "El objeto cliente es nulo."
+                });
+            }
 
-            var result = BL.Cliente.Add(cliente);
-
-            if (result == null)
-                return StatusCode(500, "Error interno al agregar el cliente.");
+            Result result = BL.Cliente.Add(cliente);
 
             if (result.Correct)
             {
-                int newId = 0;
-                if (result.Object != null)
-                    int.TryParse(result.Object.ToString(), out newId);
-
-                if (newId > 0)
-                {
-                    return CreatedAtAction(nameof(GetById), new { id = newId }, new { id = newId, message = result.ErrorMessage });
-                }
-                else
-                {
-                    return Ok(new { message = result.ErrorMessage });
-                }
+                return Ok(result);
             }
             else
             {
-                return BadRequest(new { message = result.ErrorMessage });
+                return BadRequest(result);
             }
         }
 
-        [HttpPut("{id}")]
-        public IActionResult Update(int id, [FromBody] EL.Cliente cliente)
+        // ✅ PUT: api/cliente/{idCliente}
+        [HttpPut("{idCliente}")]
+        public IActionResult Update(int idCliente, [FromBody] EL.Cliente cliente)
         {
             if (cliente == null)
-                return BadRequest(new { message = "Datos de cliente inválidos." });
+            {
+                return BadRequest(new Result
+                {
+                    Correct = false,
+                    ErrorMessage = "El objeto cliente es nulo."
+                });
+            }
 
-            cliente.IdCliente = id;
-            var result = BL.Cliente.Update(cliente);
-
-            if (result == null)
-                return StatusCode(500, "Error interno al actualizar el cliente.");
+            cliente.IdCliente = idCliente;
+            Result result = BL.Cliente.Update(cliente);
 
             if (result.Correct)
-                return Ok(new { message = result.ErrorMessage });
+            {
+                return Ok(result);
+            }
             else
-                return BadRequest(new { message = result.ErrorMessage });
+            {
+                return BadRequest(result);
+            }
         }
 
-        [HttpDelete("{id}")]
-        public IActionResult Delete(int id)
+        // ✅ DELETE: api/cliente/{idCliente}
+        [HttpDelete("{idCliente}")]
+        public IActionResult Delete(int idCliente)
         {
-            var result = BL.Cliente.Delete(id);
-
-            if (result == null)
-                return StatusCode(500, "Error interno al eliminar el cliente.");
+            Result result = BL.Cliente.Delete(idCliente);
 
             if (result.Correct)
-                return Ok(new { message = result.ErrorMessage });
+            {
+                return Ok(result);
+            }
             else
-                return BadRequest(new { message = result.ErrorMessage });
+            {
+                return NotFound(result);
+            }
+        }
+
+        // ✅ POST: api/cliente/comprar/{idCliente}
+        [HttpPost("comprar/{idCliente}")]
+        public IActionResult ComprarArticulos(int idCliente, [FromBody] List<EL.Articulo> articulos)
+        {
+            if (articulos == null || articulos.Count == 0)
+            {
+                return BadRequest(new Result
+                {
+                    Correct = false,
+                    ErrorMessage = "Debe incluir al menos un artículo para comprar."
+                });
+            }
+
+            Result result = BL.Cliente.ComprarArticulos(idCliente, articulos);
+
+            if (result.Correct)
+            {
+                return Ok(result);
+            }
+            else
+            {
+                return BadRequest(result);
+            }
         }
     }
 }

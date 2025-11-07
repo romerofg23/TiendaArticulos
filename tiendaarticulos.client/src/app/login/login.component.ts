@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 
 @Component({
@@ -15,26 +16,26 @@ export class LoginComponent {
   password: string = '';
   mensajeError: string = '';
 
-  constructor(private authService: AuthService) { }
+  constructor(private authService: AuthService, private router: Router) { }
 
   onLogin() {
     this.authService.login(this.usuario, this.password).subscribe({
-      next: (res) => {
-        alert('Login exitoso');
+      next: () => {
+        this.router.navigate(['/articulos']);
       },
       error: (err) => {
-        this.mensajeError = err.error?.message || 'Usuario o contraseña incorrectos';
+        this.mensajeError = err.message || 'Usuario o contraseña incorrectos';
       }
     });
-  }
-
-  onRegister() {
-    alert('Función de registro aún no implementada');
   }
 
   onCancel() {
     this.usuario = '';
     this.password = '';
     this.mensajeError = '';
+  }
+
+  onRegister() {
+    this.router.navigate(['/registro']); 
   }
 }

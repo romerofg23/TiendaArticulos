@@ -10,62 +10,72 @@ namespace TiendaArticulos.Server.Controllers
         [HttpGet]
         public IActionResult GetAll()
         {
-            var articulos = BL.Articulo.GetAll();
-            return Ok(articulos);
+            EL.Result result = BL.Articulo.GetAll();
+            if (result.Correct)
+                return Ok(result);
+            else
+                return BadRequest(result);
         }
 
         [HttpGet("{id}")]
         public IActionResult GetById(int id)
         {
-            var articulo = BL.Articulo.GetById(id);
-            if (articulo == null)
-                return NotFound("Artículo no encontrado.");
-            return Ok(articulo);
+            EL.Result result = BL.Articulo.GetById(id);
+            if (result.Correct)
+                return Ok(result);
+            else
+                return BadRequest(result);
         }
 
         [HttpGet("ByTienda/{idTienda}")]
         public IActionResult GetByTienda(int idTienda)
         {
-            var articulos = BL.Articulo.GetByTienda(idTienda);
-            if (articulos == null || articulos.Count == 0)
-            {
-                return NotFound("No se encontraron artículos para esta tienda.");
-            }
-            return Ok(articulos);
+            EL.Result result = BL.Articulo.GetByTienda(idTienda);
+            if (result.Correct)
+                return Ok(result);
+            else
+                return BadRequest(result);
         }
-
 
         [HttpPost]
         public IActionResult Add([FromBody] EL.Articulo articulo)
         {
-            if (BL.Articulo.Add(articulo))
-                return Ok("Artículo agregado correctamente.");
-            return BadRequest("No se pudo agregar el artículo.");
+            EL.Result result = BL.Articulo.Add(articulo);
+            if (result.Correct)
+                return Ok(result);
+            else
+                return BadRequest(result);
         }
 
         [HttpPut("{id}")]
         public IActionResult Update(int id, [FromBody] EL.Articulo articulo)
         {
             articulo.IdArticulo = id;
-            if (BL.Articulo.Update(articulo))
-                return Ok("Artículo actualizado correctamente.");
-            return NotFound("No se encontró el artículo para actualizar.");
+            EL.Result result = BL.Articulo.Update(articulo);
+            if (result.Correct)
+                return Ok(result);
+            else
+                return BadRequest(result);
         }
 
         [HttpDelete("{id}")]
         public IActionResult Delete(int id)
         {
-            if (BL.Articulo.Delete(id))
-                return Ok("Artículo eliminado correctamente.");
-            return NotFound("No se encontró el artículo para eliminar.");
+            EL.Result result = BL.Articulo.Delete(id);
+            if (result.Correct)
+                return Ok(result);
+            else
+                return BadRequest(result);
         }
 
         [HttpPost("Asignar")]
         public IActionResult Asignar([FromQuery] int idArticulo, [FromQuery] int idTienda)
         {
-            if (BL.Articulo.AsignarArticuloTienda(idArticulo, idTienda))
-                return Ok("Artículo asignado correctamente a la tienda.");
-            return BadRequest("El artículo ya está asignado o no se pudo asignar.");
+            EL.Result result = BL.Articulo.AsignarArticuloTienda(idArticulo, idTienda);
+            if (result.Correct)
+                return Ok(result);
+            else
+                return BadRequest(result);
         }
     }
 }

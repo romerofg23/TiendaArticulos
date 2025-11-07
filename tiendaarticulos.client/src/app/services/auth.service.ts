@@ -1,38 +1,33 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { tap } from 'rxjs/operators';
+import { Router } from '@angular/router';
+import { Observable, of, throwError } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
-  private apiUrl = 'https://localhost:5001/api/Login';
+  private readonly usuarioValido = 'admin';
+  private readonly passwordValido = '1234';
+  private readonly storageKey = 'usuarioLogueado';
 
-  constructor(private http: HttpClient) { }
+  constructor(private router: Router) { }
 
-  login(usuario: string, password: string): Observable<any> {
-    return this.http.post<any>(this.apiUrl, { nombreUsuario: usuario, password: password })
-      .pipe(
-        tap(response => {
-          if (response.token) {
-            localStorage.setItem('token', response.token);
-            localStorage.setItem('usuario', response.nombre);
-          }
-        })
-      );
+  // 🔹 Simula el login
+  login(usuario: string, password: string): Observable<boolean> {
+    if (usuario === this.usuarioValido && password === this.passwordValido) {
+      localStorage.setItem(this.storageKey, 'true');
+      return of(true);
+    } else {
+      return throwError(() => ({ message: 'Usuario o contraseña incorrectos' }));
+    }
   }
 
-  logout() {
-    localStorage.removeItem('token');
-    localStorage.removeItem('usuario');
+  logout(): void {
+    localStorage.removeItem(this.storageKey);
+    this.router.navigate(['/login']);
   }
 
-  getToken(): string | null {
-    return localStorage.getItem('token');
-  }
-
-  isLoggedIn(): boolean {
-    return !!this.getToken();
+  estaAutenticado(): boolean {
+    return localStorage.getItem(this.storageKey) === 'true';
   }
 }

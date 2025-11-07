@@ -7,31 +7,44 @@ export interface Tienda {
   sucursal: string;
 }
 
+export interface Result {
+  correct: boolean;
+  errorMessage?: string;
+  ex?: any;
+  object?: any;
+  objects?: any[];
+}
+
 @Injectable({
   providedIn: 'root'
 })
 export class TiendaService {
-  private apiUrl = 'https://localhost:5001/api/Tienda';
+  private apiUrl = 'http://localhost:34291/api/Tienda';
 
   constructor(private http: HttpClient) { }
 
-  getAll(): Observable<Tienda[]> {
-    return this.http.get<Tienda[]>(this.apiUrl);
+  // 🔹 GET ALL
+  GetAll(): Observable<Result> {
+    return this.http.get<Result>(this.apiUrl);
   }
 
-  getById(id: number): Observable<Tienda> {
-    return this.http.get<Tienda>(`${this.apiUrl}/${id}`);
+  // 🔹 GET BY ID
+  GetById(id: number): Observable<Result> {
+    return this.http.get<Result>(`${this.apiUrl}/${id}`);
   }
 
-  create(tienda: Tienda): Observable<any> {
-    return this.http.post(this.apiUrl, tienda);
+  // 🔹 ADD
+  Add(tienda: Tienda): Observable<Result> {
+    return this.http.post<Result>(this.apiUrl, tienda);
   }
 
-  update(id: number, tienda: Tienda): Observable<any> {
-    return this.http.put(`${this.apiUrl}/${id}`, tienda);
+  // 🔹 UPDATE
+  Update(id: number, tienda: Tienda): Observable<Result> {
+    return this.http.put<Result>(`${this.apiUrl}/${id}`, tienda);
   }
 
-  delete(id: number): Observable<any> {
-    return this.http.delete(`${this.apiUrl}/${id}`);
+  // 🔹 DELETE
+  Delete(id: number): Observable<Result> {
+    return this.http.delete<Result>(`${this.apiUrl}/${id}`);
   }
 }

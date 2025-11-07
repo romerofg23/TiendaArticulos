@@ -11,22 +11,29 @@ namespace BL
         public static EL.Result GetAll()
         {
             EL.Result result = new EL.Result();
-
             try
             {
                 using (DL.GeovaniF_TiendaArticulosContext context = new DL.GeovaniF_TiendaArticulosContext())
                 {
-                    var listaClientes = (from c in context.Clientes
-                                         select new EL.Cliente
-                                         {
-                                             IdCliente = c.IdCliente,
-                                             Nombre = c.Nombre,
-                                             Apellidos = c.Apellidos
-                                         }).ToList();
+                    var query = (from c in context.Clientes
+                                 select c).ToList();
 
-                    if (listaClientes.Count > 0)
+                    if (query.Count > 0)
                     {
-                        result.Objects = listaClientes.Cast<object>().ToList();
+                        result.Objects = new List<object>();
+
+                        foreach (var item in query)
+                        {
+                            EL.Cliente cliente = new EL.Cliente
+                            {
+                                IdCliente = item.IdCliente,
+                                Nombre = item.Nombre,
+                                Apellidos = item.Apellidos
+                            };
+
+                            result.Objects.Add(cliente);
+                        }
+
                         result.Correct = true;
                     }
                     else
@@ -49,29 +56,28 @@ namespace BL
         public static EL.Result GetById(int idCliente)
         {
             EL.Result result = new EL.Result();
-
             try
             {
                 using (DL.GeovaniF_TiendaArticulosContext context = new DL.GeovaniF_TiendaArticulosContext())
                 {
-                    var clienteDB = (from c in context.Clientes
-                                     where c.IdCliente == idCliente
-                                     select new EL.Cliente
-                                     {
-                                         IdCliente = c.IdCliente,
-                                         Nombre = c.Nombre,
-                                         Apellidos = c.Apellidos
-                                     }).FirstOrDefault();
+                    var entity = (from c in context.Clientes
+                                  where c.IdCliente == idCliente
+                                  select new EL.Cliente
+                                  {
+                                      IdCliente = c.IdCliente,
+                                      Nombre = c.Nombre,
+                                      Apellidos = c.Apellidos
+                                  }).FirstOrDefault();
 
-                    if (clienteDB != null)
+                    if (entity != null)
                     {
-                        result.Object = clienteDB;
+                        result.Object = entity;
                         result.Correct = true;
                     }
                     else
                     {
                         result.Correct = false;
-                        result.ErrorMessage = "No se encontró el cliente con el ID especificado.";
+                        result.ErrorMessage = "No se encontró el cliente.";
                     }
                 }
             }
@@ -88,38 +94,36 @@ namespace BL
         public static EL.Result Add(EL.Cliente cliente)
         {
             EL.Result result = new EL.Result();
-
             try
             {
                 using (DL.GeovaniF_TiendaArticulosContext context = new DL.GeovaniF_TiendaArticulosContext())
                 {
-                    DL.Clientes nuevoCliente = new DL.Clientes
+                    DL.Clientes entity = new DL.Clientes
                     {
                         Nombre = cliente.Nombre,
                         Apellidos = cliente.Apellidos
                     };
 
-                    context.Clientes.Add(nuevoCliente);
+                    context.Clientes.Add(entity);
                     int rows = context.SaveChanges();
 
                     if (rows > 0)
                     {
                         result.Correct = true;
-                        result.Object = nuevoCliente.IdCliente;
-                        result.ErrorMessage = "Cliente agregado correctamente.";
+                        result.Object = entity.IdCliente;
                     }
                     else
                     {
                         result.Correct = false;
-                        result.ErrorMessage = "No se pudo agregar el cliente.";
+                        result.ErrorMessage = "No se pudo insertar el cliente.";
                     }
                 }
             }
             catch (Exception ex)
             {
                 result.Correct = false;
-                result.Ex = ex;
                 result.ErrorMessage = ex.Message;
+                result.Ex = ex;
             }
 
             return result;
@@ -128,45 +132,33 @@ namespace BL
         public static EL.Result Update(EL.Cliente cliente)
         {
             EL.Result result = new EL.Result();
-
             try
             {
                 using (DL.GeovaniF_TiendaArticulosContext context = new DL.GeovaniF_TiendaArticulosContext())
                 {
-                    var query = (from c in context.Clientes
-                                 where c.IdCliente == cliente.IdCliente
-                                 select c).SingleOrDefault();
+                    var entity = context.Clientes.SingleOrDefault(c => c.IdCliente == cliente.IdCliente);
 
-                    if (query != null)
+                    if (entity != null)
                     {
-                        query.Nombre = cliente.Nombre;
-                        query.Apellidos = cliente.Apellidos;
+                        entity.Nombre = cliente.Nombre;
+                        entity.Apellidos = cliente.Apellidos;
 
                         int rows = context.SaveChanges();
-
-                        if (rows > 0)
-                        {
-                            result.Correct = true;
-                            result.ErrorMessage = "Cliente actualizado correctamente.";
-                        }
-                        else
-                        {
-                            result.Correct = false;
-                            result.ErrorMessage = "No se realizaron cambios en el cliente.";
-                        }
+                        result.Correct = rows > 0;
+                        result.ErrorMessage = rows > 0 ? null : "No se pudo actualizar el cliente.";
                     }
                     else
                     {
                         result.Correct = false;
-                        result.ErrorMessage = "Cliente no encontrado para actualizar.";
+                        result.ErrorMessage = "Cliente no encontrado.";
                     }
                 }
             }
             catch (Exception ex)
             {
                 result.Correct = false;
-                result.Ex = ex;
                 result.ErrorMessage = ex.Message;
+                result.Ex = ex;
             }
 
             return result;
@@ -175,43 +167,80 @@ namespace BL
         public static EL.Result Delete(int idCliente)
         {
             EL.Result result = new EL.Result();
-
             try
             {
                 using (DL.GeovaniF_TiendaArticulosContext context = new DL.GeovaniF_TiendaArticulosContext())
                 {
-                    var query = (from c in context.Clientes
-                                 where c.IdCliente == idCliente
-                                 select c).SingleOrDefault();
+                    var entity = context.Clientes.SingleOrDefault(c => c.IdCliente == idCliente);
 
-                    if (query != null)
+                    if (entity != null)
                     {
-                        context.Clientes.Remove(query);
+                        context.Clientes.Remove(entity);
                         int rows = context.SaveChanges();
 
-                        if (rows > 0)
-                        {
-                            result.Correct = true;
-                            result.ErrorMessage = "Cliente eliminado correctamente.";
-                        }
-                        else
-                        {
-                            result.Correct = false;
-                            result.ErrorMessage = "No se pudo eliminar el cliente.";
-                        }
+                        result.Correct = rows > 0;
+                        result.ErrorMessage = rows > 0 ? null : "No se pudo eliminar el cliente.";
                     }
                     else
                     {
                         result.Correct = false;
-                        result.ErrorMessage = "Cliente no encontrado para eliminar.";
+                        result.ErrorMessage = "No se encontró el cliente para eliminar.";
                     }
                 }
             }
             catch (Exception ex)
             {
                 result.Correct = false;
-                result.Ex = ex;
                 result.ErrorMessage = ex.Message;
+                result.Ex = ex;
+            }
+
+            return result;
+        }
+
+        public static EL.Result ComprarArticulos(int idCliente, List<EL.Articulo> articulos)
+        {
+            EL.Result result = new EL.Result();
+            try
+            {
+                using (DL.GeovaniF_TiendaArticulosContext context = new DL.GeovaniF_TiendaArticulosContext())
+                {
+                    bool sinStock = false;
+                    string articuloSinStock = "";
+
+                    foreach (var articulo in articulos)
+                    {
+                        var entity = context.Articulos.SingleOrDefault(a => a.IdArticulo == articulo.IdArticulo);
+
+                        if (entity != null && entity.Stock > 0)
+                        {
+                            entity.Stock -= 1;
+                        }
+                        else
+                        {
+                            sinStock = true;
+                            articuloSinStock = articulo.Descripcion;
+                            break;
+                        }
+                    }
+
+                    if (sinStock)
+                    {
+                        result.Correct = false;
+                        result.ErrorMessage = $"El artículo '{articuloSinStock}' no tiene stock disponible.";
+                        return result;
+                    }
+
+                    int rows = context.SaveChanges();
+                    result.Correct = rows > 0;
+                    result.ErrorMessage = rows > 0 ? "Compra realizada con éxito." : "No se pudo completar la compra.";
+                }
+            }
+            catch (Exception ex)
+            {
+                result.Correct = false;
+                result.ErrorMessage = ex.Message;
+                result.Ex = ex;
             }
 
             return result;

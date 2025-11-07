@@ -6,34 +6,41 @@ export interface Cliente {
   idCliente: number;
   nombre: string;
   apellidos: string;
-  nombreCompleto?: string;
+}
+
+export interface Result {
+  correct: boolean;
+  errorMessage?: string;
+  ex?: any;
+  object?: any;
+  objects?: any[];
 }
 
 @Injectable({
   providedIn: 'root'
 })
 export class ClienteService {
-  private apiUrl = 'https://localhost:5001/api/Cliente';
+  private apiUrl = 'http://localhost:34291/api/cliente';
 
   constructor(private http: HttpClient) { }
 
-  getAll(): Observable<Cliente[]> {
-    return this.http.get<Cliente[]>(this.apiUrl);
+  getAll(): Observable<Result> {
+    return this.http.get<Result>(this.apiUrl);
   }
 
-  getById(id: number): Observable<Cliente> {
-    return this.http.get<Cliente>(`${this.apiUrl}/${id}`);
+  getById(idCliente: number): Observable<Result> {
+    return this.http.get<Result>(`${this.apiUrl}/${idCliente}`);
   }
 
-  create(cliente: Cliente): Observable<any> {
-    return this.http.post(this.apiUrl, cliente);
+  add(cliente: Cliente): Observable<Result> {
+    return this.http.post<Result>(this.apiUrl, cliente);
   }
 
-  update(id: number, cliente: Cliente): Observable<any> {
-    return this.http.put(`${this.apiUrl}/${id}`, cliente);
+  update(cliente: Cliente): Observable<Result> {
+    return this.http.put<Result>(`${this.apiUrl}/${cliente.idCliente}`, cliente);
   }
 
-  delete(id: number): Observable<any> {
-    return this.http.delete(`${this.apiUrl}/${id}`);
+  delete(idCliente: number): Observable<Result> {
+    return this.http.delete<Result>(`${this.apiUrl}/${idCliente}`);
   }
 }

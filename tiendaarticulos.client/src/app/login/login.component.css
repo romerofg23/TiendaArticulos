@@ -1,44 +1,105 @@
+/* Centrar todo el formulario en la pantalla */
 .login-container {
-  max-width: 350px;
-  margin: 50px auto;
-  padding: 25px;
-  background-color: #fff;
+  max-width: 380px;
+  margin: 8vh auto;
+  padding: 2.5rem 2rem;
+  background: #ffffff;
   border-radius: 12px;
-  box-shadow: 0px 0px 10px rgba(0,0,0,0.2);
-}
-
-h2 {
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
   text-align: center;
-  margin-bottom: 20px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
 }
 
+  /* Título principal */
+  .login-container h2 {
+    margin-bottom: 1.5rem;
+    color: #333;
+    font-weight: 600;
+  }
+
+/* Campos del formulario */
 .form-group {
-  margin-bottom: 15px;
+  margin-bottom: 1rem;
+  text-align: left;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.4rem;
+  color: #444;
+  font-weight: 500;
 }
 
 input {
   width: 100%;
-  padding: 8px;
-  border-radius: 5px;
+  padding: 0.7rem;
   border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 1rem;
+  transition: all 0.2s ease-in-out;
 }
 
+  /* Efecto al enfocar */
+  input:focus {
+    outline: none;
+    border-color: #007bff;
+    box-shadow: 0 0 4px rgba(0, 123, 255, 0.4);
+  }
+
+/* Grupo de botones */
 .button-group {
-  display: flex;
-  justify-content: space-between;
+  margin-top: 1.2rem;
 }
 
 button {
-  width: 48%;
+  width: 100%;
+  padding: 0.75rem;
+  background-color: #007bff;
+  color: white;
+  font-size: 1rem;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.25s ease;
 }
 
-.register {
-  text-align: center;
-  margin-top: 10px;
-}
+  /* Hover */
+  button:hover {
+    background-color: #0056b3;
+  }
 
+/* Mensaje de error */
 .error {
-  color: red;
-  text-align: center;
-  margin-top: 15px;
+  margin-top: 1rem;
+  color: #dc3545;
+  font-weight: 500;
+}
+
+/* Animación ligera de entrada */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.login-container {
+  animation: fadeIn 0.4s ease-in-out;
+}
+
+/* Ajustes responsive */
+@media (max-width: 480px) {
+  .login-container {
+    margin: 4vh 1rem;
+    padding: 2rem 1.2rem;
+  }
+
+  h2 {
+    font-size: 1.4rem;
+  }
 }
