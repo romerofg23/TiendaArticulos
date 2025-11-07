@@ -1,0 +1,19 @@
+.card {
+  border-radius: 10px;
+}
+
+table td, table th {
+  vertical-align: middle;
+}
+
+button {
+  min-width: 32px;
+}
+
+.table {
+  margin-top: 15px;
+}
+
+h2 {
+  font-weight: 600;
+}
